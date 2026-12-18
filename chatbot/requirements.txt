@@ -7,14 +7,15 @@ Flask-Cors==4.0.0
 python-dotenv==1.0.0
 
 # ── Production WSGI server ────────────────────────────────────────────────────
-waitress==3.0.0
+waitress==3.0.1
 
 # ── LLM providers ─────────────────────────────────────────────────────────────
-openai>=1.0.0           # Azure OpenAI SDK
+openai>=3.17.0          # Azure OpenAI SDK
 tenacity>=8.0.0         # Retry logic for API calls
 
 # ── HTTP client (BookStack API + Ollama provider) ─────────────────────────────
 requests>=2.31.0
+certifi>=2026.10.18     # Security floor for the CA bundle that requests pulls in
 
 # ── Utilities ─────────────────────────────────────────────────────────────────
 tzdata>=2024.1          # IANA zones for zoneinfo (TZ) on slim images

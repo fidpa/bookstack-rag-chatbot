@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-19: Patched dependency floors for the web server, the OpenAI SDK and the CA bundle
+
+### Security
+- **The production web server is patched.** `chatbot/requirements.txt` pins `waitress`
+  at 3.0.1 instead of 3.0.0. The advisory against 3.0.0 is rated CVSS 9.3 and the
+  container serves every request through waitress.
+- **The OpenAI SDK floor is 3.17.0, and the 1.x and 2.x lines are excluded.**
+  `openai>=1.0.0` allowed versions whose transitive `httpx2` and `httpcore2` carry two
+  advisories rated CVSS 8.1 each. `openai>=3.17.0` pulls in patched releases of both.
+  The SDK is only used by the Azure provider (`chatbot/llm/providers/azure.py`); the
+  test suite passes against it, but it was not run against a live Azure endpoint.
+- **The CA bundle has a security floor.** `certifi>=2026.10.18` is now listed explicitly.
+  `requests` pulls `certifi` in as a transitive dependency without a lower bound; the
+  advisory on earlier releases is rated CVSS 9.1.
+
+### Upgrade notes
+No schema change, no new variable, no reindex.
+
+1. Update the code and rebuild the chatbot (`up -d` alone keeps the old image):
+
+       docker compose --env-file .env -f docker/docker-compose.yml up -d --build
+
+   Check that `curl -s localhost:8888/health` reports `0.6.1`.
+2. If you run the chatbot outside Docker, run `pip install -U -r chatbot/requirements.txt`
+   in the same environment. An installed `openai` below 3.17.0 is upgraded.
+
 ## [0.6.0] - 2026-10-02: Wiki text reaches the model as fenced data, no longer as system instructions
 
 ### Security
